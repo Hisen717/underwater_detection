@@ -1,0 +1,11 @@
+path: ./dataset
+train: train/images
+val: test_noise_l2/images
+test: test_noise_l2/images
+nc: 5
+names:
+  - holothurian
+  - echinus
+  - scallop
+  - starfish
+  - waterweeds

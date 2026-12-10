@@ -1,0 +1,52 @@
+# YOLOv8m-DCN-PFE-Neck
+# PFEModule placed in the FPN neck (NOT backbone) – after multi-scale C2f fusion,
+# before the PAN down-sampling DCNv2 layers.
+#
+# Backbone: identical to yolov8m-dcn.yaml  (layers 0-9)
+# Neck PFE:
+#   idx 13 – PFEModule [512]  after FPN C2f P4  (384ch at m-scale)
+#   idx 17 – PFEModule [256]  after FPN C2f P3  (192ch at m-scale)
+#
+# Head Concat / Detect index updates vs yolov8m-dcn.yaml:
+#   old 12→12  old 13→14  old 14→15  old 15→16
+#   [PFE at 13, 17]
+#   old 16→18  old 17→19  old 18→20  old 19→21
+#   old 20→22  old 21→23  old 22→24
+nc: 5
+scales:
+  m: [0.67, 0.75, 768]
+
+backbone:
+  - [-1, 1, Conv,  [64,   3, 2]]     #  0
+  - [-1, 1, Conv,  [128,  3, 2]]     #  1
+  - [-1, 3, C2f,   [128,  True]]     #  2
+  - [-1, 1, Conv,  [256,  3, 2]]     #  3
+  - [-1, 6, C2f,   [256,  True]]     #  4  P3
+  - [-1, 1, Conv,  [512,  3, 2]]     #  5
+  - [-1, 6, C2f,   [512,  True]]     #  6  P4
+  - [-1, 1, Conv,  [1024, 3, 2]]     #  7
+  - [-1, 3, C2f,   [1024, True]]     #  8
+  - [-1, 1, SPPF,  [1024, 5]]        #  9
+
+head:
+  - [-1,       1, nn.Upsample, [None, 2, nearest]]   # 10  from SPPF(9)
+  - [[-1, 6],  1, Concat,      [1]]                  # 11  + P4 backbone(6)
+  - [-1,       3, C2f,         [512]]                # 12  P4 FPN fusion
+
+  - [-1,       1, PFEModule,   [512]]                # 13  P4 enhanced  ← NEW
+
+  - [-1,       1, nn.Upsample, [None, 2, nearest]]   # 14  from PFE-P4(13)
+  - [[-1, 4],  1, Concat,      [1]]                  # 15  + P3 backbone(4)
+  - [-1,       3, C2f,         [256]]                # 16  P3 FPN fusion
+
+  - [-1,       1, PFEModule,   [256]]                # 17  P3 enhanced  ← NEW
+
+  - [-1,       1, DCNv2,       [256, 3, 2]]          # 18  down-sample P3→P4
+  - [[-1, 13], 1, Concat,      [1]]                  # 19  + PFE-P4(13)
+  - [-1,       3, C2f,         [512]]                # 20  P4 PAN output
+
+  - [-1,       1, DCNv2,       [512, 3, 2]]          # 21  down-sample P4→P5
+  - [[-1, 9],  1, Concat,      [1]]                  # 22  + SPPF(9)
+  - [-1,       3, C2f,         [1024]]               # 23  P5 PAN output
+
+  - [[17, 20, 23], 1, Detect,  [nc]]                 # 24

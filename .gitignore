@@ -1,0 +1,89 @@
+# Local environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+build/
+dist/
+
+# Editors and operating systems
+.claude/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+data_tools/
+Ultralytics/
+
+# Large datasets, checkpoints, and model weights
+dataset/
+duo_dataset/
+duo_converted/
+duo_dataset_converted/
+uieb_challenging60/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.ckpt
+*.safetensors
+*.h5
+*.pkl
+*.npz
+results/**/weights/
+
+# Generated experiment artifacts
+runs/
+exp_results/**
+!exp_results/**/
+!exp_results/**/*.json
+!exp_results/**/*.csv
+!exp_results/**/*.md
+
+# Archives and temporary outputs
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+*.log
+*.tmp
+*.bak
+gpu_deploy/*.tar.gz
+gpu_deploy/*.zip
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
